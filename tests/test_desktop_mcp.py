@@ -126,6 +126,14 @@ class DesktopMcpTests(unittest.TestCase):
             run.return_value = subprocess.CompletedProcess([], 0, b"", b"")
             self.assertEqual(server.key("ctrl+a"), "ok")
 
+    def test_drag_repeats_the_motion_at_the_target_before_it_releases_the_button(self):
+        server = load_server()
+        server.SHARED_DISPLAY = ":101"
+        with mock.patch.object(server, "run") as run:
+            server.drag(10, 20, 110, 220)
+        self.assertEqual(run.call_args.args[-17:],
+                         ("mousemove", "110", "220", "sleep", "0.1") * 3 + ("mouseup", "1"))
+
     def test_windows_gives_the_place_on_the_screen_and_skips_a_window_that_closed(self):
         server = load_server()
         server.SHARED_DISPLAY = ":101"
